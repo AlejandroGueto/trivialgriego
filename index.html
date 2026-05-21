@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivial Clásico | Griego I</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #0f172a; color: #f8fafc; overflow-x: hidden; }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        
+        .glass-panel { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        .cat-gram { background: linear-gradient(135deg, #1e3a8a, #3b82f6); border-color: #60a5fa; }
+        .cat-verb { background: linear-gradient(135deg, #064e3b, #10b981); border-color: #34d399; }
+        .cat-hist { background: linear-gradient(135deg, #581c87, #9333ea); border-color: #c084fc; }
+        .cat-etim { background: linear-gradient(135deg, #7f1d1d, #ef4444); border-color: #f87171; }
+
+        .medal-slot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #475569; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: transparent; transition: all 0.3s; }
+        .medal-slot.won { color: white; border-color: white; box-shadow: 0 0 10px currentColor; }
+        
+        .team-card { transition: all 0.3s ease; opacity: 0.5; transform: scale(0.95); }
+        .team-card.active-turn { opacity: 1; transform: scale(1.05); border-color: #fbbf24; box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
+
+        .opt-btn { transition: all 0.2s; }
+        .opt-btn:hover:not(:disabled) { transform: translateX(8px); background-color: rgba(255,255,255,0.1); }
+        .correct-ans { background-color: #059669 !important; border-color: #34d399 !important; }
+        .wrong-ans { background-color: #dc2626 !important; border-color: #f87171 !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10 px-4 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
+
+    <div class="max-w-5xl w-full">
+        
+        <div class="flex flex-col md:flex-row gap-6 mb-10">
+            <div class="glass-panel p-6 rounded-3xl flex-1 text-center md:text-left border-l-4 border-amber-400">
+                <h1 class="text-3xl font-cinzel font-black uppercase text-amber-400">Trivial Clásico</h1>
+                <p class="text-slate-400 font-medium">Repaso Examen Griego I</p>
+            </div>
+            
+            <div class="flex gap-4 flex-[2]">
+                <div id="team-0" class="team-card glass-panel flex-1 rounded-2xl p-4 border-2 flex flex-col items-center">
+                    <span class="font-cinzel font-bold text-lg mb-3">Equipo 1</span>
+                    <div class="flex gap-2">
+                        <div class="medal-slot" id="t0-gram" style="background-color: var(--color-gram)">G</div>
+                        <div class="medal-slot" id="t0-verb" style="background-color: var(--color-verb)">V</div>
+                        <div class="medal-slot" id="t0-hist" style="background-color: var(--color-hist)">H</div>
+                        <div class="medal-slot" id="t0-etim" style="background-color: var(--color-etim)">E</div>
+                    </div>
+                </div>
+                <div id="team-1" class="team-card glass-panel flex-1 rounded-2xl p-4 border-2 flex flex-col items-center">
+                    <span class="font-cinzel font-bold text-lg mb-3">Equipo 2</span>
+                    <div class="flex gap-2">
+                        <div class="medal-slot" id="t1-gram">G</div>
+                        <div class="medal-slot" id="t1-verb">V</div>
+                        <div class="medal-slot" id="t1-hist">H</div>
+                        <div class="medal-slot" id="t1-etim">E</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="selector-screen" class="glass-panel rounded-3xl p-10 text-center">
+            <h2 class="text-2xl font-bold mb-8 text-white">Turno del <span id="turn-display" class="text-amber-400 font-cinzel">Equipo 1</span>. ¡Elige tu prueba!</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="Game.play('gram')" id="btn-gram" class="cat-gram text-white rounded-2xl p-8 text-xl font-cinzel font-black uppercase tracking-widest hover:scale-105 transition-all border-2">Gramática</button>
+                <button onclick="Game.play('verb')" id="btn-verb" class="cat-verb text-white rounded-2xl p-8 text-xl font-cinzel font-black uppercase tracking-widest hover:scale-105 transition-all border-2">El Verbo</button>
+                <button onclick="Game.play('hist')" id="btn-hist" class="cat-hist text-white rounded-2xl p-8 text-xl font-cinzel font-black uppercase tracking-widest hover:scale-105 transition-all border-2">Historia y Mito</button>
+                <button onclick="Game.play('etim')" id="btn-etim" class="cat-etim text-white rounded-2xl p-8 text-xl font-cinzel font-black uppercase tracking-widest hover:scale-105 transition-all border-2">Etimología</button>
+            </div>
+        </div>
+
+        <div id="question-screen" class="hidden glass-panel rounded-3xl overflow-hidden flex-col">
+            <div id="q-header" class="p-6 text-center border-b-4 font-cinzel font-black text-2xl uppercase tracking-widest text-white"></div>
+            <div class="p-8 md:p-12 flex-grow">
+                <div id="q-body">
+                    <h3 id="q-text" class="text-2xl md:text-3xl font-medium mb-8 text-center"></h3>
+                    <div id="options-cont" class="flex flex-col gap-4"></div>
+                </div>
+                
+                <div id="feedback-area" class="hidden text-center mt-6">
+                    <h4 id="f-title" class="text-4xl font-black uppercase mb-2 font-cinzel"></h4>
+                    <div class="bg-slate-900/60 p-6 rounded-2xl border border-slate-700 mt-6 mb-8 text-left">
+                        <p class="text-sky-400 font-bold mb-2 uppercase text-sm">Aclaración:</p>
+                        <p id="f-text" class="text-lg text-slate-200"></p>
+                    </div>
+                    <button onclick="Game.next()" class="bg-white text-slate-900 px-10 py-4 rounded-xl font-bold uppercase hover:bg-slate-200">Continuar</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const DB = {
+            gram: { name: 'Gramática', class: 'cat-gram', color: '#3b82f6', qs: [
+                { q: "¿A qué declinación pertenece el sustantivo βασιλεύς, -ως?", o: ["1ª Declinación", "2ª Declinación", "3ª Declinación", "Es un adjetivo"], c: 2, e: "Termina en -ως en genitivo, marca inequívoca de los temas en diptongo de la 3ª declinación." },
+                { q: "El adjetivo πᾶς, πᾶσα, πᾶν se declina...", o: ["Todo por la 2ª declinación", "Masculino/Neutro por la 3ª, Femenino por la 1ª", "Masculino/Femenino por la 1ª, Neutro por la 2ª", "Es invariable"], c: 1, e: "Es un adjetivo de 3 terminaciones que mezcla la 3ª declinación (temas en -nt) para masc/neutro y la 1ª declinación (alfa impura) para el femenino." }
+            ]},
+            verb: { name: 'El Verbo', class: 'cat-verb', color: '#10b981', qs: [
+                { q: "¿Qué voz griega se utiliza para indicar que el sujeto realiza la acción para sí mismo o en su propio interés?", o: ["Voz Activa", "Voz Pasiva", "Voz Media", "Voz Deponente"], c: 2, e: "La voz media es una particularidad del griego que subraya la implicación especial del sujeto en la acción del verbo." },
+                { q: "En la tabla de desinencias del examen, ¿qué tiempos llevan desinencias secundarias?", o: ["Presente y Futuro", "Imperfecto, Aoristo y Pluscuamperfecto", "Solo el Aoristo", "Todos los tiempos del modo Indicativo"], c: 1, e: "Las desinencias secundarias son las propias de los tiempos históricos (los que indican pasado)." }
+            ]},
+            hist: { name: 'Historia y Mito', class: 'cat-hist', color: '#9333ea', qs: [
+                { q: "¿Qué conflicto enfrentó a las polis griegas contra el Imperio persa en el s. V a.C.?", o: ["Guerras del Peloponeso", "Guerras Médicas", "Guerra de Troya", "Guerras Púnicas"], c: 1, e: "Fueron las Guerras Médicas (llamadas así porque los griegos llamaban medos a los persas)." },
+                { q: "¿Quién era el barquero encargado de cruzar a las almas a través del río Aqueronte?", o: ["Hades", "Hermes", "Tánatos", "Caronte"], c: 3, e: "Caronte era el siniestro barquero al que había que pagarle un óbolo para cruzar al inframundo." },
+                { q: "¿De qué pueblo adaptaron los griegos su alfabeto añadiéndole las vocales?", o: ["Egipcios", "Romanos", "Fenicios", "Babilonios"], c: 2, e: "Los fenicios crearon un alfabeto consonántico comercial que los griegos perfeccionaron." }
+            ]},
+            etim: { name: 'Etimología', class: 'cat-etim', color: '#ef4444', qs: [
+                { q: "Del helenismo χρυσός (oro) derivan palabras en castellano como...", o: ["Cristal y Cristo", "Crisantemo y Crisálida", "Crono y Crónico", "Química y Quimera"], c: 1, e: "Crisantemo significa literalmente 'flor de oro' y crisálida hace referencia al capullo dorado de algunas mariposas." },
+                { q: "¿Qué dos étimos griegos forman la palabra 'Filosofía'?", o: ["φίλος (amigo/amor) + σοφία (sabiduría)", "θεός (dios) + φίλος (amigo)", "φῶς (luz) + σοφία (sabiduría)", "πόλεμος (guerra) + φίλος (amigo)"], c: 0, e: "Filosofía significa literalmente 'amor por la sabiduría'." }
+            ]}
+        };
+
+        const Game = {
+            t: [ { q:{gram:0,verb:0,hist:0,etim:0} }, { q:{gram:0,verb:0,hist:0,etim:0} } ],
+            turn: 0, cur: null, lastOk: false,
+
+            updateUI() {
+                document.querySelectorAll('.team-card').forEach((c, i) => c.className = `team-card glass-panel flex-1 rounded-2xl p-4 border-2 flex flex-col items-center ${i===this.turn?'active-turn':''}`);
+                document.getElementById('turn-display').innerText = `Equipo ${this.turn+1}`;
+                
+                ['gram','verb','hist','etim'].forEach(c => {
+                    const btn = document.getElementById(`btn-${c}`);
+                    if(this.t[this.turn].q[c]) { btn.classList.add('opacity-30','cursor-not-allowed'); btn.disabled=true; }
+                    else { btn.classList.remove('opacity-30','cursor-not-allowed'); btn.disabled=false; }
+                    
+                    [0,1].forEach(i => {
+                        const m = document.getElementById(`t${i}-${c}`);
+                        if(this.t[i].q[c]) { m.classList.add('won'); m.style.backgroundColor = DB[c].color; }
+                        else { m.classList.remove('won'); m.style.backgroundColor = 'transparent'; }
+                    });
+                });
+            },
+
+            play(cat) {
+                if(document.getElementById(`btn-${cat}`).disabled) return;
+                this.cur = { c: cat, q: DB[cat].qs[Math.floor(Math.random() * DB[cat].qs.length)] };
+                
+                document.getElementById('selector-screen').classList.add('hidden');
+                document.getElementById('question-screen').classList.remove('hidden');
+                document.getElementById('question-screen').classList.add('flex');
+                document.getElementById('q-body').classList.remove('hidden');
+                document.getElementById('feedback-area').classList.add('hidden');
+                
+                document.getElementById('q-header').className = `p-6 text-center border-b-4 font-cinzel font-black text-2xl uppercase tracking-widest text-white ${DB[cat].class}`;
+                document.getElementById('q-header').innerText = DB[cat].name;
+                document.getElementById('q-text').innerText = this.cur.q.q;
+                
+                const c = document.getElementById('options-cont'); c.innerHTML = '';
+                this.cur.q.o.forEach((opt, i) => {
+                    const b = document.createElement('button');
+                    b.className = 'opt-btn bg-slate-800 text-left p-5 rounded-xl text-lg font-medium border-2 border-slate-600';
+                    b.innerText = opt;
+                    b.onclick = () => this.check(i, b);
+                    c.appendChild(b);
+                });
+            },
+
+            check(idx, btn) {
+                document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+                this.lastOk = (idx === this.cur.q.c);
+                document.getElementById('q-body').classList.add('hidden');
+                
+                const title = document.getElementById('f-title');
+                if(this.lastOk) {
+                    btn.classList.add('correct-ans'); title.innerText = "¡CORRECTO!"; title.className = "text-4xl font-black uppercase mb-2 font-cinzel text-emerald-400";
+                    this.t[this.turn].q[this.cur.c] = 1; this.updateUI();
+                } else {
+                    btn.classList.add('wrong-ans'); title.innerText = "INCORRECTO"; title.className = "text-4xl font-black uppercase mb-2 font-cinzel text-rose-500";
+                }
+                
+                document.getElementById('f-text').innerText = this.cur.q.e;
+                document.getElementById('feedback-area').classList.remove('hidden');
+            },
+
+            next() {
+                if(Object.values(this.t[this.turn].q).every(v=>v)) {
+                    document.getElementById('question-screen').innerHTML = `<div class="p-16 text-center border-t-4 border-amber-400"><h2 class="text-6xl font-cinzel font-black text-amber-400 mb-6">¡VICTORIA!</h2><p class="text-2xl text-white mb-8">El Equipo ${this.turn+1} domina el panteón griego.</p><button onclick="location.reload()" class="bg-white text-slate-900 px-8 py-3 rounded-xl font-bold">Jugar de Nuevo</button></div>`;
+                } else {
+                    document.getElementById('question-screen').classList.add('hidden');
+                    document.getElementById('question-screen').classList.remove('flex');
+                    document.getElementById('selector-screen').classList.remove('hidden');
+                    if(!this.lastOk) this.turn = (this.turn + 1) % 2;
+                    this.updateUI();
+                }
+            }
+        };
+        window.onload = () => Game.updateUI();
+    </script>
+</body>
+</html>
