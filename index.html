@@ -6,13 +6,13 @@
     <title>Trivial Clásico | Griego I</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
-    
+
     <style>
         body { font-family: 'Outfit', sans-serif; background-color: #0f172a; color: #f8fafc; overflow-x: hidden; }
         .font-cinzel { font-family: 'Cinzel', serif; }
-        
+
         .glass-panel { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        
+
         .cat-gram { background: linear-gradient(135deg, #1e3a8a, #3b82f6); border-color: #60a5fa; }
         .cat-verb { background: linear-gradient(135deg, #064e3b, #10b981); border-color: #34d399; }
         .cat-hist { background: linear-gradient(135deg, #581c87, #9333ea); border-color: #c084fc; }
@@ -20,7 +20,7 @@
 
         .medal-slot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #475569; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: transparent; transition: all 0.3s; }
         .medal-slot.won { color: white; border-color: white; box-shadow: 0 0 10px currentColor; }
-        
+
         .team-card { transition: all 0.3s ease; opacity: 0.5; transform: scale(0.95); }
         .team-card.active-turn { opacity: 1; transform: scale(1.05); border-color: #fbbf24; box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
 
@@ -29,17 +29,28 @@
         .correct-ans { background-color: #059669 !important; border-color: #34d399 !important; }
         .wrong-ans { background-color: #dc2626 !important; border-color: #f87171 !important; }
     </style>
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @supports (height: 100dvh) {
+            .h-screen { height: 100dvh; }
+            .min-h-screen { min-height: 100dvh; }
+        }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col items-center py-10 px-4 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
 
     <div class="max-w-5xl w-full">
-        
+
         <div class="flex flex-col md:flex-row gap-6 mb-10">
             <div class="glass-panel p-6 rounded-3xl flex-1 text-center md:text-left border-l-4 border-amber-400">
                 <h1 class="text-3xl font-cinzel font-black uppercase text-amber-400">Trivial Clásico</h1>
                 <p class="text-slate-400 font-medium">Repaso Examen Griego I</p>
             </div>
-            
+
             <div class="flex gap-4 flex-[2]">
                 <div id="team-0" class="team-card glass-panel flex-1 rounded-2xl p-4 border-2 flex flex-col items-center">
                     <span class="font-cinzel font-bold text-lg mb-3">Equipo 1</span>
@@ -79,7 +90,7 @@
                     <h3 id="q-text" class="text-2xl md:text-3xl font-medium mb-8 text-center"></h3>
                     <div id="options-cont" class="flex flex-col gap-4"></div>
                 </div>
-                
+
                 <div id="feedback-area" class="hidden text-center mt-6">
                     <h4 id="f-title" class="text-4xl font-black uppercase mb-2 font-cinzel"></h4>
                     <div class="bg-slate-900/60 p-6 rounded-2xl border border-slate-700 mt-6 mb-8 text-left">
@@ -96,7 +107,7 @@
     <script>
         const DB = {
             gram: { name: 'Gramática', class: 'cat-gram', color: '#3b82f6', qs: [
-                { q: "¿A qué declinación pertenece el sustantivo βασιλεύς, -ως?", o: ["1ª Declinación", "2ª Declinación", "3ª Declinación", "Es un adjetivo"], c: 2, e: "Termina en -ως en genitivo, marca inequívoca de los temas en diptongo de la 3ª declinación." },
+                { q: "¿A qué declinación pertenece el sustantivo βασιλεύς, βασιλέως?", o: ["1ª Declinación", "2ª Declinación", "3ª Declinación", "Es un adjetivo"], c: 2, e: "El nominativo en -εύς y el genitivo en -έως corresponden al modelo de βασιλεύς, de la 3ª declinación." },
                 { q: "El adjetivo πᾶς, πᾶσα, πᾶν se declina...", o: ["Todo por la 2ª declinación", "Masculino/Neutro por la 3ª, Femenino por la 1ª", "Masculino/Femenino por la 1ª, Neutro por la 2ª", "Es invariable"], c: 1, e: "Es un adjetivo de 3 terminaciones que mezcla la 3ª declinación (temas en -nt) para masc/neutro y la 1ª declinación (alfa impura) para el femenino." }
             ]},
             verb: { name: 'El Verbo', class: 'cat-verb', color: '#10b981', qs: [
@@ -109,24 +120,36 @@
                 { q: "¿De qué pueblo adaptaron los griegos su alfabeto añadiéndole las vocales?", o: ["Egipcios", "Romanos", "Fenicios", "Babilonios"], c: 2, e: "Los fenicios crearon un alfabeto consonántico comercial que los griegos perfeccionaron." }
             ]},
             etim: { name: 'Etimología', class: 'cat-etim', color: '#ef4444', qs: [
-                { q: "Del helenismo χρυσός (oro) derivan palabras en castellano como...", o: ["Cristal y Cristo", "Crisantemo y Crisálida", "Crono y Crónico", "Química y Quimera"], c: 1, e: "Crisantemo significa literalmente 'flor de oro' y crisálida hace referencia al capullo dorado de algunas mariposas." },
+                { q: "Del sustantivo griego χρυσός (oro) derivan palabras en castellano como...", o: ["Cristal y Cristo", "Crisantemo y Crisálida", "Crono y Crónico", "Química y Quimera"], c: 1, e: "Crisantemo significa literalmente 'flor de oro' y crisálida hace referencia al capullo dorado de algunas mariposas." },
                 { q: "¿Qué dos étimos griegos forman la palabra 'Filosofía'?", o: ["φίλος (amigo/amor) + σοφία (sabiduría)", "θεός (dios) + φίλος (amigo)", "φῶς (luz) + σοφία (sabiduría)", "πόλεμος (guerra) + φίλος (amigo)"], c: 0, e: "Filosofía significa literalmente 'amor por la sabiduría'." }
             ]}
         };
 
         const Game = {
+            decks: {},
+            draw(category, questions) {
+                const deck = this.decks[category] ??= { pool: [], last: null };
+                if (!deck.pool.length) deck.pool = [...questions];
+                let idx = Math.floor(Math.random() * deck.pool.length);
+                if (deck.pool.length > 1 && deck.pool[idx] === deck.last) {
+                    idx = (idx + 1) % deck.pool.length;
+                }
+                deck.last = deck.pool.splice(idx, 1)[0];
+                return deck.last;
+            },
+
             t: [ { q:{gram:0,verb:0,hist:0,etim:0} }, { q:{gram:0,verb:0,hist:0,etim:0} } ],
             turn: 0, cur: null, lastOk: false,
 
             updateUI() {
                 document.querySelectorAll('.team-card').forEach((c, i) => c.className = `team-card glass-panel flex-1 rounded-2xl p-4 border-2 flex flex-col items-center ${i===this.turn?'active-turn':''}`);
                 document.getElementById('turn-display').innerText = `Equipo ${this.turn+1}`;
-                
+
                 ['gram','verb','hist','etim'].forEach(c => {
                     const btn = document.getElementById(`btn-${c}`);
                     if(this.t[this.turn].q[c]) { btn.classList.add('opacity-30','cursor-not-allowed'); btn.disabled=true; }
                     else { btn.classList.remove('opacity-30','cursor-not-allowed'); btn.disabled=false; }
-                    
+
                     [0,1].forEach(i => {
                         const m = document.getElementById(`t${i}-${c}`);
                         if(this.t[i].q[c]) { m.classList.add('won'); m.style.backgroundColor = DB[c].color; }
@@ -137,18 +160,18 @@
 
             play(cat) {
                 if(document.getElementById(`btn-${cat}`).disabled) return;
-                this.cur = { c: cat, q: DB[cat].qs[Math.floor(Math.random() * DB[cat].qs.length)] };
-                
+                this.cur = { c: cat, q: this.draw(cat, DB[cat].qs) };
+
                 document.getElementById('selector-screen').classList.add('hidden');
                 document.getElementById('question-screen').classList.remove('hidden');
                 document.getElementById('question-screen').classList.add('flex');
                 document.getElementById('q-body').classList.remove('hidden');
                 document.getElementById('feedback-area').classList.add('hidden');
-                
+
                 document.getElementById('q-header').className = `p-6 text-center border-b-4 font-cinzel font-black text-2xl uppercase tracking-widest text-white ${DB[cat].class}`;
                 document.getElementById('q-header').innerText = DB[cat].name;
                 document.getElementById('q-text').innerText = this.cur.q.q;
-                
+
                 const c = document.getElementById('options-cont'); c.innerHTML = '';
                 this.cur.q.o.forEach((opt, i) => {
                     const b = document.createElement('button');
@@ -160,10 +183,11 @@
             },
 
             check(idx, btn) {
+                if (btn.disabled) return;
                 document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
                 this.lastOk = (idx === this.cur.q.c);
                 document.getElementById('q-body').classList.add('hidden');
-                
+
                 const title = document.getElementById('f-title');
                 if(this.lastOk) {
                     btn.classList.add('correct-ans'); title.innerText = "¡CORRECTO!"; title.className = "text-4xl font-black uppercase mb-2 font-cinzel text-emerald-400";
@@ -171,8 +195,8 @@
                 } else {
                     btn.classList.add('wrong-ans'); title.innerText = "INCORRECTO"; title.className = "text-4xl font-black uppercase mb-2 font-cinzel text-rose-500";
                 }
-                
-                document.getElementById('f-text').innerText = this.cur.q.e;
+
+                document.getElementById('f-text').innerText = (this.lastOk ? '' : `Respuesta correcta: ${this.cur.q.o[this.cur.q.c]}. `) + this.cur.q.e;
                 document.getElementById('feedback-area').classList.remove('hidden');
             },
 
